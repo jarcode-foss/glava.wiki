@@ -21,7 +21,7 @@ The provided modules for GLava are as follows:
 | `graph` | Draw a vertical, solid graph of the fft output data
 | `wave` | Draw the raw left audio wave recieved from PulseAudio
 
-Documentation for user-facing module and global settings can be found in the extensive comments in `rc.glsl`, `smooth_parameters.glsl`, and other `*.glsl` config files that belong to their respective modules. If the file does not reside within a subdirectory, then it is meant to be modified by normal users (files within directories are either internal module code or utilities used within other modules).
+Documentation for global settings and modules can be found in the extensive comments in `rc.glsl`, `smooth_parameters.glsl`, and other `*.glsl` config files that belong to their respective modules. If the file does not reside within a subdirectory, then it is meant to be modified by normal users (files within directories are either internal module code or utilities used within other modules).
 
 The configuration format may be confusing at first. This is because the format is in GLSL, the same language that is used to write the [shaders](https://en.wikipedia.org/wiki/Shader) that belong to GLava's modules. User parameters are usually set with `#request` directives (requesting some action from GLava's C code), or with `#define` (parameters for GLSL shaders). Nearly every behaviour in GLava is configurable via these directives with the following format:
 
