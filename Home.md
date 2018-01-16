@@ -36,7 +36,7 @@ Learning some GLSL will also allow you to further extend GLava's behaviour. If y
 
 ## Writing your own modules
 
-GLava is actually just a C program that sets up the nessecary OpenGL and Xlib code for sets of 2D fragment (executed per pixel) to be ran. It adds special `#request` directives that GLava itself processes in order for the shader source code request data to be sent to shader uniforms, and to perform some processing on said uniforms before it is sent to the GPU. _All_ of the actual rendering is done in fragment shaders (which are compiled at runtime), thus giving you a lot of freedom on how you would like to display visualizer data.
+GLava is actually just a C program that sets up the nessecary OpenGL and Xlib code for sets of 2D fragment shaders (executed per pixel) to be ran. It adds special `#request` directives that GLava itself processes in order for the shader source code request data to be sent to shader uniforms, and to perform some processing on said uniforms before it is sent to the GPU. _All_ of the actual rendering is done in fragment shaders (which are compiled at runtime), thus giving you a lot of freedom on how you would like to display visualizer data.
 
 The general process for making your own module is:
 
