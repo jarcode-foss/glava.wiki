@@ -20,6 +20,7 @@ The provided modules for GLava are as follows:
 | `radial` | Similar to `bars`, except bars are drawn around a circle
 | `graph` | Draw a vertical, solid graph of the fft output data
 | `wave` | Draw the raw left audio wave recieved from PulseAudio
+| `circle` | Draw a circle-style visualizer, where the radius is the visualizer amplitude
 
 Documentation for global settings and modules can be found in the extensive comments in `rc.glsl`, `smooth_parameters.glsl`, and other `*.glsl` config files that belong to their respective modules. If the file does not reside within a subdirectory, then it is meant to be modified by normal users (files within directories are either internal module code or utilities used within other modules).
 
@@ -77,7 +78,3 @@ float result = smooth_audio(audio_l, audio_sz, index, 0.025);
 ```
 
 Where `index` is a value between `0.0F` (inclusive) and `1.0F` (exclusive). The final parameter can be increased or decreased for more or less smoothing. `smooth_audio` is a simple kernel smoother that uses parameters from `:smooth_parameters.glsl`.
-
-### Other resources
-
-* [List of `uniform` and `transform` requests](RequestDocs)
