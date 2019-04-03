@@ -10,7 +10,7 @@ GLava installs with two configuration folders that it can use, the install path 
 | `[module].glsl`             |copied file | `/etc/xdg/glava/module.glsl` | Module-specific options
 | `[module]`                  |symlink    | `/etc/xdg/glava/module`      | Module source files
 
-Module sources are intentionally symlinked to prevent duplicating larger source files and reflect future updates to GLava's modules.
+Module sources are intentionally symlinked to prevent duplicating larger source files and reflect future changes to GLava's modules. This means you do not need to copy over new configuration files when you update GLava.
 
 The provided modules for GLava are as follows:
 
@@ -19,10 +19,10 @@ The provided modules for GLava are as follows:
 | `bars` | `cava` style vertical bar visualizer
 | `radial` | Similar to `bars`, except bars are drawn around a circle
 | `graph` | Draw a vertical, solid graph of the fft output data
-| `wave` | Draw the raw left audio wave recieved from PulseAudio
+| `wave` | Draw the raw audio wave received from PulseAudio
 | `circle` | Draw a circle-style visualizer, where the radius is the visualizer amplitude
 
-Documentation for global settings and modules can be found in the extensive comments in `rc.glsl`, `smooth_parameters.glsl`, and other `*.glsl` config files that belong to their respective modules. If the file does not reside within a subdirectory, then it is meant to be modified by normal users (files within directories are either internal module code or utilities used within other modules).
+Documentation for global settings and modules can be found in the extensive comments in `rc.glsl`, `smooth_parameters.glsl`, and other `*.glsl` config files that belong to their respective modules. If the file does not reside within a subdirectory, then it is considered to be for user configuration.
 
 The configuration format may be confusing at first. This is because the format is in GLSL, the same language that is used to write the [shaders](https://en.wikipedia.org/wiki/Shader) that belong to GLava's modules. User parameters are usually set with `#request` directives (requesting some action from GLava's C code), or with `#define` (parameters for GLSL shaders). Nearly every behaviour in GLava is configurable via these directives with the following format:
 
@@ -33,11 +33,51 @@ The configuration format may be confusing at first. This is because the format i
 
 Note that the contents of a variable created with `#define` copies all text after the variable name, including spaces, into value. Some module configurations use simple GLSL code within `#define` macros to create interesting effects (ie. color gradients).
 
-Learning some GLSL will also allow you to further extend GLava's behaviour. If you already know GLSL and would like to handle rendering yourself, continue reading the section below.
+## Piping data to GLava
+
+GLava offers the ability to stream simple types to it at runtime via the `--pipe` feature:
+
+```
+-p, --pipe[=BIND[:TYPE]] binds a value to be read from stdin. The input my be read using
+                           `@name` or `@name:default` syntax within shader sources.
+                           A stream of inputs (each overriding the previous) must be
+                           assigned with the `name = value` syntax and separated by
+                           newline ('\n') characters.
+```
+
+`BIND` can be any valid name, ant `TYPE` must be a valid GLSL type. This type defaults to `vec4`, which is sufficient for most purposes as this is the underlying type used to represent colors.
+
+Bindings can be used for most `#define` variables in a fairly flexible manner (eg. in `bars.glsl`):
+
+```GLSL
+#define COLOR @fg:#3C3CA8
+```
+
+This would expand to a generated uniform if `--pipe=fg` were passed, otherwise it would evaluate to `#3C3CA8`. This syntax normally only reads a single symbol after the colon (`:`), but you can pass more complex expressions by using brackets: `@name:(...)`. You can also nest binding syntax:
+
+```GLSL
+#define BACKGROUND @bg:(@fg:#3C3CA8 * 0.4)
+```
+
+Data is easily provided while running:
+
+```bash
+# writing to stdin
+$ glava --pipe=fg
+fg = #FF0000
+# piping to stdin
+$ echo "fg = #FF0000" | glava --pipe=fg
+```
+
+For a more advanced example, here's how to stream unique colors from the currently playing song in MPD:
+
+```bash
+$ while true; do echo fg = \#`mpc | head -n 1 | md5sum | cut -c 1-6`; sleep 0.35; done | glava --pipe=fg
+```
 
 ## Writing your own modules
 
-GLava is actually just a C program that sets up the nessecary OpenGL and Xlib code for sets of 2D fragment shaders (executed per pixel) to be ran. It adds special `#request` directives that GLava itself processes in order for the shader source code request data to be sent to shader uniforms, and to perform some processing on said uniforms before it is sent to the GPU. _All_ of the actual rendering is done in fragment shaders (which are compiled at runtime), thus giving you a lot of freedom on how you would like to display visualizer data.
+GLava is a simple C program that sets up the nessecary OpenGL and Xlib code for sets of 2D fragment shaders (executed per pixel) to be ran. It adds special `#request` directives that GLava itself processes in order for the shader source code request data to be sent to shader uniforms, and to perform some processing on said uniforms before it is sent to the GPU. _All_ of the actual rendering is done in fragment shaders (which are compiled at runtime), thus giving you a lot of freedom on how you would like to display visualizer data.
 
 The general process for making your own module is:
 
@@ -45,7 +85,14 @@ The general process for making your own module is:
 
 * Create a `1.frag` file inside the folder. This is the first fragment shader executed for the module, and is the final (output) shader if you do not add any additional shaders. If you choose to add more shaders, the output of `1.frag` can be requested from `2.frag` with `#request uniform "prev" <name>`, where `<name>` is the name of the `sampler2D` uniform you want to bind it to.
 
-* Optionally create a configuration file for your module (in the root install/config directory), to allow users to set various parameters for your shader. Include it with `#include ":mymoduleconfig.glsl"` (the `:` specifies the root config load path).
+* Optionally create a configuration file for your module (in the root install/config directory), to allow users to set various parameters for your shader. Include it via:
+  ```GLSL
+  /* If installing the module in /etx/xdg/glava, include the system configuration first: */
+  #include "@mymoduleconfig.glsl"
+  /* Then include the user config, overriding any system values. */
+  #include ":mymoduleconfig.glsl"
+  ```
+  The `:` specifies the root config load path, and the `@` always refers to the installation directory.
 
 To obtain nicely processed audio visualizer data in a `sampler1D`, use the following code:
 
@@ -78,3 +125,12 @@ float result = smooth_audio(audio_l, audio_sz, index, 0.025);
 ```
 
 Where `index` is a value between `0.0F` (inclusive) and `1.0F` (exclusive). The final parameter can be increased or decreased for more or less smoothing. `smooth_audio` is a simple kernel smoother that uses parameters from `:smooth_parameters.glsl`.
+
+The output of a shader pass is _always_ stored in `fragment`, and the entry point is _always_ `main`:
+
+```GLSL
+out vec4 fragment;
+void main() {
+    fragment = #ff0000;
+}
+```
