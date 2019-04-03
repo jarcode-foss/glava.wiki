@@ -38,11 +38,11 @@ Note that the contents of a variable created with `#define` copies all text afte
 GLava offers the ability to stream simple types to it at runtime via the `--pipe` feature:
 
 ```
--p, --pipe[=BIND[:TYPE]] binds a value to be read from stdin. The input my be read using
-                           `@name` or `@name:default` syntax within shader sources.
-                           A stream of inputs (each overriding the previous) must be
-                           assigned with the `name = value` syntax and separated by
-                           newline ('\n') characters.
+--pipe[=BIND[:TYPE]] binds a value to be read from stdin. The input my be read using
+                       `@name` or `@name:default` syntax within shader sources.
+                       A stream of inputs (each overriding the previous) must be
+                       assigned with the `name = value` syntax and separated by
+                       newline ('\n') characters.
 ```
 
 `BIND` can be any valid name, and `TYPE` must be a valid GLSL type. This type defaults to `vec4`, which is sufficient for most purposes as this is the underlying type used to represent colors.
