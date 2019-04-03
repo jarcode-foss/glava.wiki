@@ -45,7 +45,7 @@ GLava offers the ability to stream simple types to it at runtime via the `--pipe
                            newline ('\n') characters.
 ```
 
-`BIND` can be any valid name, ant `TYPE` must be a valid GLSL type. This type defaults to `vec4`, which is sufficient for most purposes as this is the underlying type used to represent colors.
+`BIND` can be any valid name, and `TYPE` must be a valid GLSL type. This type defaults to `vec4`, which is sufficient for most purposes as this is the underlying type used to represent colors.
 
 Bindings can be used for most `#define` variables in a fairly flexible manner (eg. in `bars.glsl`):
 
