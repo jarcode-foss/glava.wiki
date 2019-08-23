@@ -33,6 +33,22 @@ The configuration format may be confusing at first. This is because the format i
 
 Note that the contents of a variable created with `#define` copies all text after the variable name, including spaces, into value. Some module configurations use simple GLSL code within `#define` macros to create interesting effects (ie. color gradients).
 
+## Working with colors
+
+Colors are represented in _floating point value_, meaning all four components (RGBA) are between `0.0` and `1.0` in a `vec4` type. However, GLava allows more traditional color constants using `#RRGGBBAA` which is predominantly used throughout the module configs.
+
+Because we are working in GLSL, we have access to some handy functions for producing various effects with our colors. For example a gradient can be defined with:
+
+```GLSL
+#define COLOR mix(#3366b2, #a0a0b2, clamp(d / 80, 0, 1))
+```
+
+Where `d` is a module-defined variable that corresponds to _baseline fragment distance_, `mix` simply interpolates between the two input colors and `clamp(..., 0, 1)` limits our inputs between 0 and 1. This is very similar to how `bars.glsl` defines its default gradient.
+
+Other functions of interest are `dot`, `cross`, `ceil`, `floor`, `distance`, and trigonometric functions (ie. `asin`, `cosh`, or `tan`).
+
+Most modules omit transparency bits on constant hexadecimal colors, meaning they default to `FF` or `1.0` (fully opaque). In most cases you can simply tack on transparency bits to the end of these definitions and compute on these values in the same way since the underlying type is equivalent.
+
 ## Piping data to GLava
 
 GLava offers the ability to stream simple types to it at runtime via the `--pipe` feature:
